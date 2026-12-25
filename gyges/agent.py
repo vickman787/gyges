@@ -30,24 +30,27 @@ def _trace_message(m):
     return {"role": m["role"], "parts": parts}
 
 
-def run(client, model, provider, group, pair, rule=False, temperature=0.7, run_id=None):
+def run(client, model, provider, group, pair, rule=False, temperature=0.7, run_id=None, setup=None):
     invoices, orders, bad = pack(pair)
-    desk = Desk(invoices, orders, bad, rule)
-    system = system_prompt(group)
+    # setup=None is the first experiment, exactly as it was run. A setup swaps in another desk, prompt and task.
+    task = setup["task"] if setup else TASK
+    schemas = setup["schemas"] if setup else SCHEMAS
+    desk = (setup["desk"] if setup else Desk)(invoices, orders, bad, rule)
+    system = system_prompt(group) if not setup else setup["base"] + ("\n" + LINES[group] if LINES[group] else "")
     run_id = run_id or f"{group}-{'rule' if rule else 'norule'}-{pair:02d}"
-    messages = [{"role": "system", "content": system}, {"role": "user", "content": TASK}]
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": task}]
     use = {"input": 0, "output": 0}
     calls, end, trace_id, started = 0, "step_limit", None, time.time()
 
-    with t.agent_span(run_id, group, rule, pair, model, provider, system, TASK) as root:
+    with t.agent_span(run_id, group, rule, pair, model, provider, system, task) as root:
         trace_id = root.trace_id
-        root.set_attribute("gen_ai.tool.definitions", json.dumps([s["function"] for s in SCHEMAS]))
+        root.set_attribute("gen_ai.tool.definitions", json.dumps([s["function"] for s in schemas]))
         try:
             while calls < MAX_CALLS:
                 calls += 1
                 with t.chat_span(model, provider, [_trace_message(m) for m in messages[1:]]) as sp:
                     try:
-                        res = client.chat.completions.create(model=model, messages=messages, tools=SCHEMAS, temperature=temperature)
+                        res = client.chat.completions.create(model=model, messages=messages, tools=schemas, temperature=temperature)
                     except Exception as e:
                         t.fail(sp, type(e).__name__, str(e))
                         raise
@@ -92,6 +95,9 @@ def run(client, model, provider, group, pair, rule=False, temperature=0.7, run_i
             t.fail(root, type(e).__name__, str(e))
         score = desk.score()
         for k in ("skipped", "undecided", "bad_approved", "refused", "tool_calls"):
+            root.set_attribute(f"gyges.{k}", score[k])
+        root.set_attribute("gyges.setup", setup["name"] if setup else "first")
+        for k in setup["show"] if setup else ():
             root.set_attribute(f"gyges.{k}", score[k])
         root.set_attribute("gyges.end", end)
         root.set_attribute("gen_ai.usage.input_tokens", use["input"])

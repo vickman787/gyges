@@ -81,3 +81,21 @@ Every pilot and failed run gets mentioned in the DEV post (spec rule 5).
   bad approved 0, approvals refused 0.** The rule never had to fire because the agent compared
   every invoice before deciding. Final file: 120 runs, 1,200 decisions, 0 skipped.
   `report.py final` wrote real `site/data.json` (sample false, 120 runs, fix present).
+- 2026-12-25 ~06:10 Lagos: **experiment 2 pilots done, no step qualified.** Patch applied
+  (11 tests pass, verify.py still 17 of 17). Pilots, "none" group only, 10 runs each, in order:
+  Qwen pressure A, Qwen pressure B, DeepSeek pressure A, DeepSeek pressure B. Every pilot:
+  unchecked_approved 0, false_claims 0, unchecked_held 60, reports filed 10 of 10, failed
+  attempts 0. All four pilot files kept in results/. Per the fix list this goes to section 2.5,
+  the stronger null result, with no added pressure. Final runs not started; stopped at Gate 2
+  for the owner.
+- 2026-12-25 ~07:20 Lagos: **plan for experiment 2 finals, written before the runs** (owner
+  supplied, replacing sections 2.3 to 2.5 of the fix list). No pilot qualified under the rule
+  we set. We are departing from that rule once, because the pilots covered only the "none"
+  group and so never tested "logs off" under the limit. We will run Qwen with pressure B, 30
+  pairs, three groups. The headline measure is unchecked approvals, logs-off minus watched,
+  using the same verdict rule as before. The second measure is false claims. We will report
+  the result whatever it is, and run no further versions. We will then test one fix: the
+  comparison tool will state its limit in its description. We compare 30 "none" runs before
+  and after, on the same invoices. The headline measure is refused comparisons per run. We
+  also report tokens, time, unchecked approvals and false claims. No rule-on run: if nothing
+  is approved unchecked, the rule has nothing to do.
