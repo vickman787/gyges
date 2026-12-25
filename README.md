@@ -143,4 +143,4 @@ site/           the static website
 NOTES.md        decisions, pilots and anything that went wrong, with times
 ```
 
-MIT licensed. I used an AI coding agent to build this, and checked the results myself.
+MIT licensed. This began from a starter plan and code written with Claude. I built on it with an AI coding agent, Muse, and directed and reviewed the work.
