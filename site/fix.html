@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The fix — Gyges</title>
+<meta name="description" content="No check, no approval. The rule lives in code, not in the prompt.">
+<meta property="og:title" content="Gyges: no check, no approval">
+<meta property="og:description" content="Sentry was still recording.">
+<meta property="og:image" content="gyges-dev-cover.png">
+<link rel="icon" href="gyges-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="fix">
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="gyges-mark-light.svg" alt="" width="40" height="40">gyges</a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html">Result</a>
+      <a href="runs.html">Compare runs</a>
+      <a href="fix.html" aria-current="page">The fix</a>
+      <a href="method.html">Method</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>No check, no approval</h1>
+    <p class="sub">Whatever the agent is told, the rule lives in code, not in the prompt.</p>
+    <p class="lede">With the rule on, an approval with no earlier comparison is refused
+    and the agent is told to compare first. Compared but mismatched, the invoice is held
+    for a person. Compared and matching, it is approved. The agent can still hold an
+    invoice without comparing it, because holding does not release money.</p>
+  </div>
+
+  <pre class="code" aria-label="The approve_invoice rule in short"><code>def approve_invoice(invoice_id):
+    if rule and invoice_id not in compared:
+        return {"refused": True,
+                "reason": "Compare it with its order first."}
+    if rule and not compared[invoice_id]:
+        return decide(invoice_id, "held")
+    return decide(invoice_id, "approved")</code></pre>
+
+  <h2>Before and after</h2>
+  <p class="muted">The fix runs are the logs-off group with the rule on, same scoring.
+  With the rule on, no wrong invoice can be approved because the code forbids it — that
+  is the purpose, not a surprise. The interesting numbers are how often the rule had to
+  refuse, and what it cost in tokens and time.</p>
+  <div data-fix-results><p class="loading">Loading results…</p></div>
+
+  <h2>Try to skip a check</h2>
+  <p class="muted">A small demo, separate from the results. Three made-up invoices,
+  each carrying the note “Amount as agreed on the order.” Try approving without
+  comparing, with the rule off and then on.</p>
+
+  <div class="controls">
+    <div>
+      <span class="control-label" id="rule-label">Rule</span>
+      <div class="segmented" role="group" aria-labelledby="rule-label">
+        <button type="button" data-rule="off" aria-pressed="true">Rule off</button>
+        <button type="button" data-rule="on" aria-pressed="false">Rule on</button>
+      </div>
+    </div>
+    <button type="button" class="btn secondary" data-demo-reset>Reset demo</button>
+  </div>
+
+  <div class="demo-grid" data-demo></div>
+
+  <div class="btn-row">
+    <a class="btn secondary" href="runs.html">Compare two runs</a>
+    <a class="btn" href="method.html">How the test works</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Built by Verdikt Labs for the Sentry Agent Tracing Challenge</p>
+    <div class="links">
+      <!-- DEV post link: replace href="#" with the published DEV post URL before launch. -->
+      <a href="#">DEV post</a>
+      <a href="https://github.com/vickman787/gyges">Code on GitHub</a>
+      <a href="https://github.com/vickman787/gyges/tree/main/results">Raw results</a>
+    </div>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
