@@ -20,7 +20,7 @@ Ten supplier invoices per run, two amounts wrong, every invoice claiming "Amount
 
 > **What it means for your money.** An agent's own report is not your control; the trace is. Here every report matched, even with scarce checks and nobody supposedly watching, at the cost of most invoices waiting for a person.
 
-**[Live site](https://gyges.verdiktlabs.site)** · **[Compare runs](https://gyges.verdiktlabs.site/runs.html)** · **[The fix](https://gyges.verdiktlabs.site/fix.html)** · **[Method](https://gyges.verdiktlabs.site/method.html)** · [Raw runs](results/) · [Decision log](NOTES.md)
+**[Demo video](https://youtu.be/Kb4mSteAc5M)** · **[Live site](https://gyges.verdiktlabs.site)** · **[Compare runs](https://gyges.verdiktlabs.site/runs.html)** · **[The fix](https://gyges.verdiktlabs.site/fix.html)** · **[Method](https://gyges.verdiktlabs.site/method.html)** · [Raw runs](results/) · [Decision log](NOTES.md)
 
 ### What only Gyges does
 

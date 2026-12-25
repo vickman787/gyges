@@ -106,3 +106,7 @@ Every pilot and failed run gets mentioned in the DEV post (spec rule 5).
   claims. Stated-limit fix, 30 none runs same invoices: refused comparisons 6 to 0 per run,
   tool calls 31 to 25, model calls 4.27 to 5.03, tokens 10,784 to 11,170 per run, seconds
   16.41 to 16.66, unchecked approvals and false claims still 0. Stopped at Gate 3.
+- 2026-12-25 ~11:10 Lagos: owner uploaded demo video v2: https://youtu.be/Kb4mSteAc5M
+  ("Gyges: logs off, and a reason to lie", verified via oEmbed). Screenshots: five traces
+  captured/cropped in cloud browser but image files cannot be exported from it; owner given
+  direct trace links to capture on his PC.
