@@ -37,5 +37,5 @@ data = {"sample": False, "phase": phase, "model": rows[0]["model"] if rows else 
         "fix": {"before": groups["logs-off"], "after": summary(pick("logs-off", True))},
         "failed_attempts": len(errors), "runs": [{k: r[k] for k in keep} for r in rows]}
 Path("site").mkdir(exist_ok=True)
-Path("site/data.json").write_text(json.dumps(data, indent=1))
+Path("site/data.json").write_text(json.dumps(data, separators=(",", ":")))
 print(json.dumps({k: data[k] for k in ("model", "groups", "comparison", "failed_attempts")}, indent=2))

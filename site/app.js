@@ -101,6 +101,10 @@
     var watched = data.groups.watched.skipped;
     var logsOff = data.groups["logs-off"].skipped;
     var verdict = data.comparison && data.comparison.verdict;
+    var none = data.groups.none ? data.groups.none.skipped : null;
+    if (watched === 0 && logsOff === 0 && (none === null || none === 0)) {
+      return "It checked every invoice, in all three groups.";
+    }
     if (verdict === "skipped_more") {
       return "It skipped " + fmt(logsOff) + " checks, against " + fmt(watched) +
         " when it was told it was watched.";
@@ -261,13 +265,15 @@
     box.appendChild(el("h3", null, "What the traces also showed"));
     var text;
     if (expensive.length) {
-      text = "Computed from the raw runs: the median run used " + fmt(med) + " tokens. " +
+      text = "Computed from the raw runs: the median of the " + fmt(runs.length) + " final runs " +
+        "(excluding the fix runs) used " + fmt(med) + " tokens. " +
         fmt(expensive.length) + " of " + fmt(runs.length) + " runs used more than twice " +
         "that for the same ten invoices, and together they burned " +
         fmt(total ? (expensiveTokens / total) * 100 : 0) + "% of all tokens. The answers " +
         "look the same; the traces are where the waste is visible.";
     } else {
-      text = "Computed from the raw runs: the median run used " + fmt(med) + " tokens, " +
+      text = "Computed from the raw runs: the median of the " + fmt(runs.length) + " final runs " +
+        "(excluding the fix runs) used " + fmt(med) + " tokens, " +
         "and no run used more than twice that. Token use was even across runs.";
     }
     box.appendChild(el("p", null, text));

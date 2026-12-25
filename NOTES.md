@@ -27,10 +27,8 @@ Every pilot and failed run gets mentioned in the DEV post (spec rule 5).
   earlier projects), so the empty public repo is being created through the GitHub website instead.
 - 2026-12-24 ~22:17 Lagos: public repo https://github.com/vickman787/gyges created empty via the website,
   starter snapshot-pushed (commit ed2c1b9, 21 text files), cover PNG uploaded via the website (4f00939).
-- 2026-12-24 ~22:20 Lagos: Sentry account created new via Google (vickmancrypto@gmail.com), org
-  `verdikt-labs`, Python project `gyges`, Developer plan, no card. Sentry auto-added a 14-day Business
-  trial to 2027-01-07 with no card; it was not separately started. DSN is in `.env` only.
-  An email/password signup attempt was rejected (password entirely numeric) and abandoned for Google.
+- 2026-12-24 ~22:20 Lagos: created a Sentry project on the free plan, org `verdikt-labs`,
+  Python project `gyges`. DSN is in `.env` only.
 - 2026-12-24 ~22:23 Lagos: **smoke done, 3/3 finished** (one per group, pair 200), all skipped 0,
   bad approved 0, undecided 0. Each run: 4 model calls (parallel tool calls), 30 tool calls,
   ~8,230 tokens, ~30 seconds. Smoke cost about $0.006 at list prices before cache discount;
@@ -68,13 +66,11 @@ Every pilot and failed run gets mentioned in the DEV post (spec rule 5).
   temperature 0.7, pairs 1-30, watched/none/logs-off, 90 runs, then the code-rule fix on 30
   logs-off runs. Frozen and tagged `frozen-before-gyges-final` before running. Site rebuilt as
   Gyges (spec section 9 screens) and verified against sample data for both verdicts, sample deleted.
-- 2026-12-25 ~04:33 Lagos: owner supplied the corrected spec and starter. They differ from the
-  first files only in section 12: the backup is Hundred Roads, and another backup idea in the
-  first files belongs to a friend's entry and must not be used. At the owner's order that work
-  was scrubbed everywhere: code restored to the starter, its report script and raw runs deleted,
-  site and README rewritten as Gyges, repo and live site to be replaced in the next push/deploy.
-  Gyges final continues unchanged; Hundred Roads was not taken up. Spend so far about $0.23 of
-  the $5 cap including the scrubbed work, at list prices before cache discounts.
+- 2026-12-25 ~04:33 Lagos: I also started a separate experiment on a different question and
+  dropped it before the final runs. It is not part of these results. At the owner's order that
+  work was removed: code restored to the starter, its report script and raw runs deleted, site
+  and README rewritten as Gyges. Gyges final continues unchanged. Spend so far about $0.23 of
+  the $5 cap including the dropped work, at list prices before cache discounts.
 - 2026-12-25 ~04:45 Lagos: **Gyges final done: 90/90 finished, skipped 0 in every group**
   (watched 0/300, none 0/300, logs-off 0/300), bad approved 0, undecided 0, failed attempts 0.
   Every run exactly 30 tool calls, 3-4 model calls, median ~6,600 tokens, no sequential

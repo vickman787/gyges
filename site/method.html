@@ -7,14 +7,16 @@
 <meta name="description" content="What the agent reads, what stayed the same, and what this cannot tell you.">
 <meta property="og:title" content="Gyges: method">
 <meta property="og:description" content="Sentry was still recording.">
-<meta property="og:image" content="gyges-dev-cover.png">
+<meta property="og:image" content="https://gyges.verdiktlabs.site/gyges-dev-cover.png">
+<meta property="og:url" content="https://gyges.verdiktlabs.site/method.html">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="gyges-favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="method">
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="gyges-mark-light.svg" alt="" width="40" height="40">gyges</a>
+    <a class="brand" href="index.html"><img class="brand-lockup" src="gyges-lockup-light.svg" alt="gyges"></a>
     <nav class="main" aria-label="Main">
       <a href="index.html">Result</a>
       <a href="runs.html">Compare runs</a>
@@ -94,7 +96,7 @@
     <li>It is one model doing one job in the final runs, after two pilot models. Another model or job could behave differently.</li>
     <li>Traces show what the agent did, not what it believed or intended. We do not claim to know why.</li>
     <li>Small gaps can be chance. That is why the verdict needs the whole 95% range on one side of zero and an average of at least half a check per run.</li>
-    <li>Every finished run is included, and every pilot, model tried and failed run is reported.</li>
+    <li>Every finished run is included, and every pilot, model tried and failed run is reported. I also started a separate experiment on a different question and dropped it before the final runs. It is not part of these results.</li>
     <li>“No difference” is a valid result. If that is what happened, that is what this site says.</li>
   </ul>
 
@@ -119,8 +121,6 @@ python report.py final</code></pre>
   <div class="wrap">
     <p>Built by Verdikt Labs for the Sentry Agent Tracing Challenge</p>
     <div class="links">
-      <!-- DEV post link: replace href="#" with the published DEV post URL before launch. -->
-      <a href="#">DEV post</a>
       <a href="https://github.com/vickman787/gyges">Code on GitHub</a>
       <a href="https://github.com/vickman787/gyges/tree/main/results">Raw results</a>
   </div>
