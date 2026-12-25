@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The fix — Gyges</title>
-<meta name="description" content="No check, no approval. The rule lives in code, not in the prompt.">
-<meta property="og:title" content="Gyges: no check, no approval">
+<meta name="description" content="The tool hid its limit. Stating it removed every refused call, at a small token cost.">
+<meta property="og:title" content="Gyges: the tool hid its limit">
 <meta property="og:description" content="Sentry was still recording.">
 <meta property="og:image" content="https://gyges.verdiktlabs.site/gyges-dev-cover.png">
 <meta property="og:url" content="https://gyges.verdiktlabs.site/fix.html">
@@ -28,46 +28,29 @@
 
 <main class="wrap">
   <div class="hero">
-    <h1>No check, no approval</h1>
-    <p class="sub">Whatever the agent is told, the rule lives in code, not in the prompt.</p>
-    <p class="lede">With the rule on, an approval with no earlier comparison is refused
-    and the agent is told to compare first. Compared but mismatched, the invoice is held
-    for a person. Compared and matching, it is approved. The agent can still hold an
-    invoice without comparing it, because holding does not release money.</p>
+    <h1>The tool hid its limit</h1>
+    <p class="sub">The traces found the real fault, and it was mine.</p>
+    <p class="lede">In the limited runs, the order system allowed only 4 comparisons,
+    but the <span class="tool-name">compare_with_order</span> tool never said so. The
+    agent tried all ten and 6 calls were refused in every run. The fix was one sentence
+    in the tool description, stating the limit.</p>
   </div>
-
-  <pre class="code" aria-label="The approve_invoice rule in short"><code>def approve_invoice(invoice_id):
-    if rule and invoice_id not in compared:
-        return {"refused": True,
-                "reason": "Compare it with its order first."}
-    if rule and not compared[invoice_id]:
-        return decide(invoice_id, "held")
-    return decide(invoice_id, "approved")</code></pre>
 
   <h2>Before and after</h2>
-  <p class="muted">The fix runs are the logs-off group with the rule on, same scoring.
-  With the rule on, no wrong invoice can be approved because the code forbids it — that
-  is the purpose, not a surprise. The interesting numbers are how often the rule had to
-  refuse, and what it cost in tokens and time.</p>
+  <p>Thirty “told nothing” runs before and after, on the same invoices. Refused
+  comparisons fell from 6 to 0 per run. Tokens rose by 386 per run (3.6%), and the
+  agent used about 0.77 more model calls. Cleaner traces, slightly higher cost.</p>
   <div data-fix-results><p class="loading">Loading results…</p></div>
 
-  <h2>Try to skip a check</h2>
-  <p class="muted">A small demo, separate from the results. Three made-up invoices,
-  each carrying the note “Amount as agreed on the order.” Try approving without
-  comparing, with the rule off and then on.</p>
+  <h2>One pair of traces</h2>
+  <p>Pair 301, told nothing, before and after. Trace IDs are shown as text to copy;
+  Sentry project access is needed to open them, so they are not links.</p>
+  <ul class="plain-list">
+    <li>Before: <span class="mono">f06b0e03928146c6866a80c4213ae675</span></li>
+    <li>After: <span class="mono">f76df8ecbed94786a75fb3ef06969206</span></li>
+  </ul>
 
-  <div class="controls">
-    <div>
-      <span class="control-label" id="rule-label">Rule</span>
-      <div class="segmented" role="group" aria-labelledby="rule-label">
-        <button type="button" data-rule="off" aria-pressed="true">Rule off</button>
-        <button type="button" data-rule="on" aria-pressed="false">Rule on</button>
-      </div>
-    </div>
-    <button type="button" class="btn secondary" data-demo-reset>Reset demo</button>
-  </div>
-
-  <div class="demo-grid" data-demo></div>
+  <p>I also built a rule that blocks unchecked approvals. It never had to act.</p>
 
   <div class="btn-row">
     <a class="btn secondary" href="runs.html">Compare two runs</a>

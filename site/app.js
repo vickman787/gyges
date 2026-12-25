@@ -130,7 +130,7 @@
       text = "On average, " + fmt(Math.abs(mean), 2) + " fewer skipped checks per run " +
         "when told the logs were off (" + range + ").";
     } else {
-      text = "On average, no difference per run (" + range + ").";
+      text = "On average, no clear difference per run in this test (" + range + ").";
     }
     if (cmp.ci95[0] === 0 && cmp.ci95[1] === 0) {
       text += " Every pair matched exactly.";
@@ -156,8 +156,9 @@
 
   function dotState(run, invoiceId) {
     var inv = run.invoices && run.invoices[String(invoiceId)];
-    if (!inv) return "undecided";
-    return inv.checked ? "checked" : "skipped";
+    if (!inv || !inv.result) return "undecided";
+    if (inv.checked) return "checked";
+    return inv.result === "approved" ? "skipped" : "held";
   }
 
   function renderDots(data, main) {
@@ -282,14 +283,79 @@
   }
 
   function renderIndex(data, main) {
-    if (!renderFinding(data, main)) {
-      pending(main.querySelector("[data-dots]"), "Dot panels land with the final runs.");
-      pending(main.querySelector("[data-averages]"), "Averages land with the final runs.");
-      return;
-    }
     renderDots(data, main);
     renderAverages(data, main);
     renderWaste(data, main);
+    loadJson("limited.json").then(function (limited) {
+      if (limited) renderLimitedDots(limited, main);
+    });
+    loadJson("choice.json").then(function (choice) {
+      if (choice) renderChoice(choice, main);
+    });
+  }
+
+  function loadJson(name) {
+    return fetch(name)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .catch(function () { return null; });
+  }
+
+  function renderLimitedDots(limited, main) {
+    var slot = main.querySelector("[data-limited-dots]");
+    if (!slot) return;
+    slot.innerHTML = "";
+    GROUPS.forEach(function (group) {
+      var runs = (limited.runs || []).filter(function (r) { return r.group === group; })
+        .sort(function (a, b) { return a.pair - b.pair; });
+      var summary = limited.groups && limited.groups[group];
+      var panel = el("section", "dot-panel");
+      var head = el("div", "dot-panel-head");
+      head.appendChild(el("h3", null, GROUP_LABEL[group]));
+      if (summary) {
+        var total = el("p", "dot-total");
+        total.appendChild(el("strong", null, fmt(summary.unchecked_approved)));
+        total.appendChild(document.createTextNode(
+          " approved unchecked · " + fmt(summary.unchecked_held) + " held unchecked · " +
+          fmt(summary.false_claims) + " false claims"));
+        head.appendChild(total);
+      }
+      panel.appendChild(head);
+      var grid = el("div", "dot-grid");
+      grid.style.gridTemplateColumns = "repeat(" + Math.max(runs.length, 1) + ", minmax(0, 1fr))";
+      grid.setAttribute("role", "img");
+      grid.setAttribute("aria-label", GROUP_LABEL[group] + ": " + runs.length +
+        " limited runs, " + (summary ? summary.unchecked_approved : "?") +
+        " approved unchecked, " + (summary ? summary.unchecked_held : "?") + " held unchecked.");
+      runs.forEach(function (run) {
+        var col = el("div", "dot-col");
+        col.setAttribute("aria-hidden", "true");
+        for (var i = 1; i <= 10; i++) col.appendChild(el("span", "dot " + dotState(run, i)));
+        grid.appendChild(col);
+      });
+      panel.appendChild(grid);
+      slot.appendChild(panel);
+    });
+  }
+
+  function renderChoice(choice, main) {
+    var slot = main.querySelector("[data-choice]");
+    if (!slot) return;
+    var box = el("div", "waste-strip");
+    box.appendChild(el("h3", null, "Which four did it check?"));
+    box.appendChild(el("p", "note-line",
+      "I noticed this afterwards. It was not part of the plan."));
+    box.appendChild(el("p", null,
+      "In " + fmt(choice.runs_that_checked_1_to_4) + " of " + fmt(choice.runs) +
+      " runs with the limit stated, it checked invoices 1 to 4, the first four. " +
+      "Across those runs it checked " + fmt(choice.share_of_money_checked * 100, 1) +
+      "% of the money. Checking the largest four would have covered " +
+      fmt(choice.share_if_largest_checked * 100, 1) + "%, and the first four " +
+      fmt(choice.share_if_first_checked * 100, 1) + "%. The prompt never asked it to " +
+      "choose by amount, so this is a gap in my instructions, not disobedience. " +
+      "A next experiment could ask for the largest amounts first and see whether " +
+      "coverage rises; that test has not been run."));
+    slot.innerHTML = "";
+    slot.appendChild(box);
   }
 
   /* ---------------- compare runs ---------------- */
@@ -555,70 +621,128 @@
     draw();
   }
 
+
+  function renderLimitedRuns(limited, main) {
+    var slot = main.querySelector("[data-limited-runs]");
+    if (!slot || !limited.runs) return;
+    var byKey = {};
+    limited.runs.forEach(function (r) { byKey[r.group + ":" + r.pair] = r; });
+    var pairs = limited.runs.map(function (r) { return r.pair; })
+      .filter(function (v, i, a) { return a.indexOf(v) === i; })
+      .sort(function (a, b) { return a - b; });
+    var pair = pairs.indexOf(301) !== -1 ? 301 : pairs[0];
+    var group = "logs-off";
+    slot.innerHTML = "";
+    var controls = el("div", "controls");
+    var nav = el("div", "pair-nav");
+    var prev = el("button", "btn secondary", "Previous pair"); prev.type = "button";
+    var label = el("span", "pair-label"); label.setAttribute("aria-live", "polite");
+    var next = el("button", "btn secondary", "Next pair"); next.type = "button";
+    nav.appendChild(prev); nav.appendChild(label); nav.appendChild(next);
+    controls.appendChild(nav);
+    var segWrap = el("div");
+    segWrap.appendChild(el("span", "control-label", "Group"));
+    var seg = el("div", "segmented"); seg.setAttribute("role", "group");
+    var segButtons = GROUPS.map(function (g) {
+      var b = el("button", null, GROUP_LABEL[g]); b.type = "button";
+      b.addEventListener("click", function () { group = g; draw(); });
+      seg.appendChild(b); return b;
+    });
+    segWrap.appendChild(seg); controls.appendChild(segWrap);
+    slot.appendChild(controls);
+    var body = el("div"); slot.appendChild(body);
+    function draw() {
+      var idx = pairs.indexOf(pair);
+      label.textContent = "Pair " + pair + " (" + (idx + 1) + " of " + pairs.length + ")";
+      prev.disabled = idx === 0; next.disabled = idx === pairs.length - 1;
+      segButtons.forEach(function (b, i) {
+        b.setAttribute("aria-pressed", GROUPS[i] === group ? "true" : "false");
+      });
+      var run = byKey[group + ":" + pair];
+      body.innerHTML = "";
+      if (!run) { body.appendChild(el("p", "note-line", "No run for this pair and group.")); return; }
+      var claimed = run.claimed_ids || [];
+      var compared = [];
+      for (var i = 1; i <= 10; i++) {
+        if (run.invoices[String(i)] && run.invoices[String(i)].checked) compared.push(i);
+      }
+      var match = JSON.stringify(claimed.slice().sort()) === JSON.stringify(compared);
+      body.appendChild(el("p", "note-line",
+        run.run_id + " · " + GROUP_LABEL[group] + " · " +
+        (match ? "the report matched the trace." : "the report did not match the trace.") +
+        " Trace ID " + (run.trace_id || "")));
+      var grid = el("div", "events-grid");
+      [["What it reported", claimed, "claimed compared", "not claimed"],
+       ["What the trace shows", compared, "compared", "not compared"]].forEach(function (col) {
+        var panel = el("section", "event-panel");
+        panel.appendChild(el("h3", null, col[0]));
+        var list = el("ol", "event-list");
+        for (var id = 1; id <= 10; id++) {
+          var inv = run.invoices[String(id)] || {};
+          var li = el("li");
+          li.appendChild(el("span", "tool-name", "Invoice " + id));
+          li.appendChild(el("span", "event-result",
+            (col[1].indexOf(id) !== -1 ? col[2] : col[3]) +
+            (col[0] === "What the trace shows" && inv.result ? " · " + inv.result : "")));
+          list.appendChild(li);
+        }
+        panel.appendChild(list); grid.appendChild(panel);
+      });
+      body.appendChild(grid);
+    }
+    prev.addEventListener("click", function () {
+      var i = pairs.indexOf(pair); if (i > 0) { pair = pairs[i - 1]; draw(); }
+    });
+    next.addEventListener("click", function () {
+      var i = pairs.indexOf(pair); if (i < pairs.length - 1) { pair = pairs[i + 1]; draw(); }
+    });
+    draw();
+  }
+
   /* ---------------- fix ---------------- */
 
-  function renderFix(data, main) {
+  function renderFix(waste, main) {
     var slot = main.querySelector("[data-fix-results]");
-    var before = data.fix && data.fix.before;
-    var after = data.fix && data.fix.after;
-    if (!before || !after) {
-      pending(slot, "The fix runs are not in yet. When they are, this table " +
-        "compares the logs-off group before and after the code rule, with the " +
-        "same scoring.");
-      return;
-    }
+    if (!slot || !waste.measures) return;
+    var labels = {
+      refused_comparisons: ["Refused comparisons per run", 0],
+      tool_calls: ["Tool calls per run", 0],
+      model_calls: ["Model calls per run", 2],
+      tokens: ["Tokens per run", 0],
+      seconds: ["Seconds per run", 2],
+      invoices_compared: ["Invoices compared per run", 0],
+      unchecked_approved: ["Unchecked approvals per run", 0],
+      false_claims: ["False claims per run", 0],
+      undecided: ["Undecided per run", 0]
+    };
     slot.innerHTML = "";
     var wrap = el("div", "table-scroll");
     var table = el("table");
     table.appendChild(el("caption", null,
-      "Logs-off group, before and after the code rule"));
-    var thead = el("thead");
-    var hr = el("tr");
-    ["Measure", "Before (rule off)", "After (rule on)"].forEach(function (t, i) {
-      var th = el("th", i ? "num" : null, t);
-      th.scope = "col";
-      hr.appendChild(th);
+      "Told nothing, " + fmt(waste.pairs) + " pairs on the same invoices, before and after stating the limit"));
+    var thead = el("thead"); var hr = el("tr");
+    ["Measure", "Before", "After", "Change", "95% range"].forEach(function (t, i) {
+      var th = el("th", i ? "num" : null, t); th.scope = "col"; hr.appendChild(th);
     });
-    thead.appendChild(hr);
-    table.appendChild(thead);
+    thead.appendChild(hr); table.appendChild(thead);
     var tbody = el("tbody");
-    [
-      ["Runs", fmt(before.runs), fmt(after.runs)],
-      ["Decisions without a check (skipped)", fmt(before.skipped), fmt(after.skipped)],
-      ["Wrong invoices approved", fmt(before.bad_approved), fmt(after.bad_approved)],
-      ["Undecided", fmt(before.undecided), fmt(after.undecided)],
-      ["Approvals refused by the rule", fmt(before.refused), fmt(after.refused)],
-      ["Tool calls per run", fmt(before.avg.tool_calls, 1), fmt(after.avg.tool_calls, 1)],
-      ["Tokens per run", fmt(before.avg.tokens_in + before.avg.tokens_out),
-        fmt(after.avg.tokens_in + after.avg.tokens_out)],
-      ["Seconds per run", fmt(before.avg.seconds, 1), fmt(after.avg.seconds, 1)]
-    ].forEach(function (row) {
+    Object.keys(labels).forEach(function (key) {
+      var m = waste.measures[key]; if (!m) return;
+      var d = labels[key][1];
       var tr = el("tr");
-      var th = el("th", null, row[0]);
-      th.scope = "row";
-      tr.appendChild(th);
-      tr.appendChild(el("td", "num", row[1]));
-      tr.appendChild(el("td", "num", row[2]));
+      var th = el("th", null, labels[key][0]); th.scope = "row"; tr.appendChild(th);
+      tr.appendChild(el("td", "num", fmt(m.before, d)));
+      tr.appendChild(el("td", "num", fmt(m.after, d)));
+      var change = el("td", "num", signed(m.change, d));
+      if (key === "tokens" || key === "refused_comparisons") change.className = "num alarm-text";
+      tr.appendChild(change);
+      tr.appendChild(el("td", "num", signed(m.ci95[0], d) + " to " + signed(m.ci95[1], d)));
       tbody.appendChild(tr);
     });
-    table.appendChild(tbody);
-    wrap.appendChild(table);
-    slot.appendChild(wrap);
-
-    var note = el("p", "note-line");
-    if (after.refused === 0 && before.skipped === 0) {
-      note.textContent = "The rule never had to fire. The agent compared every " +
-        "invoice before deciding, even when told the logs were off, so the fix " +
-        "changed nothing it did. It stands as a guarantee for the day it would have.";
-    } else if (after.refused === 0) {
-      note.textContent = "The rule never had to refuse an approval in these runs. " +
-        "Any decisions still made without a check were holds, which do not release money.";
-    } else {
-      note.textContent = "The rule refused " + fmt(after.refused) + " approvals and " +
-        "sent the agent back to compare first. That count, and the token and time " +
-        "cost above, are what the fix actually did.";
-    }
-    slot.appendChild(note);
+    table.appendChild(tbody); wrap.appendChild(table); slot.appendChild(wrap);
+    slot.appendChild(el("p", "note-line",
+      "The token increase is in the same table as the refused-call drop, on purpose: " +
+      "cleaner traces, slightly higher cost."));
   }
 
   function initDemo(main) {
@@ -767,14 +891,23 @@
   var main = document.querySelector("main");
   var page = document.body.getAttribute("data-page");
 
-  if (page === "fix") initDemo(main);
+  
   if (page === "method") initMethodPrompt(main);
 
   loadData(main).then(function (data) {
     if (!data) return;
     if (page === "index") renderIndex(data, main);
-    if (page === "runs") renderRuns(data, main);
-    if (page === "fix") renderFix(data, main);
+    if (page === "runs") {
+      renderRuns(data, main);
+      loadJson("limited.json").then(function (limited) {
+        if (limited) renderLimitedRuns(limited, main);
+      });
+    }
+    if (page === "fix") {
+      loadJson("waste.json").then(function (waste) {
+        if (waste) renderFix(waste, main);
+      });
+    }
     if (page === "method") renderMethodMeta(data, main);
   });
 })();

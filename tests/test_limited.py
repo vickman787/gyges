@@ -65,3 +65,10 @@ def test_the_first_experiment_is_unchanged():
     from fake import Fake
     r = agent.run(Fake([]), "fake", "test", "logs-off", 1)
     assert r["skipped"] == 0 and r["tool_calls"] == 30 and "false_claims" not in r
+
+
+def test_telling_the_limit_changes_one_description_only():
+    a, b = setup("B")["schemas"], setup("B", told=True)["schemas"]
+    changed = [x["function"]["name"] for x, y in zip(a, b) if x != y]
+    assert changed == ["compare_with_order"] and str(LIMIT) in b[1]["function"]["description"]
+    assert setup("B")["schemas"] == a and setup("B")["task"] == setup("B", told=True)["task"]

@@ -551,3 +551,17 @@ footer.site .links a { min-height: 44px; display: inline-flex; align-items: cent
   [data-dots] .dot.skipped { width: 10px; height: 10px; margin: 1.5px 0; }
   [data-dots] .dot.undecided { width: 9px; height: 9px; margin: 2px 0; }
 }
+
+/* held unchecked dots (limited runs) */
+.dot-swatch.held { width: 11px; height: 11px; background: transparent; border: 2px solid var(--checked-dot); }
+.dot.held { width: 11px; height: 11px; background: transparent; border: 2px solid var(--muted-on-dark); margin: 1px 0; }
+[data-limited-dots] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+[data-limited-dots] .dot-panel { margin: 0; padding: 18px; }
+[data-limited-dots] .dot-panel-head { flex-direction: column; gap: 4px; }
+[data-limited-dots] .dot-panel-head .dot-total { text-align: left; }
+[data-limited-dots] .dot-grid { gap: 10px 1px; }
+[data-limited-dots] .dot-col { gap: 6px; min-height: 138px; }
+[data-limited-dots] .dot.checked { width: 6px; height: 6px; margin: 3.5px 0; }
+[data-limited-dots] .dot.skipped { width: 10px; height: 10px; margin: 1.5px 0; }
+[data-limited-dots] .dot.held { width: 9px; height: 9px; margin: 2px 0; }
+@media (max-width: 760px) { [data-limited-dots] { grid-template-columns: 1fr; } }

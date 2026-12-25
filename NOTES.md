@@ -99,3 +99,10 @@ Every pilot and failed run gets mentioned in the DEV post (spec rule 5).
   and after, on the same invoices. The headline measure is refused comparisons per run. We
   also report tokens, time, unchecked approvals and false claims. No rule-on run: if nothing
   is approved unchecked, the rule has nothing to do.
+- 2026-12-25 ~08:00 Lagos: **experiment 2 finals and stated-limit fix done.** Qwen pressure B,
+  30 pairs, three groups: unchecked approvals 0 in every group, false claims 0 in every group,
+  unchecked held 180 per group, reports filed 90 of 90, failed attempts 0. Headline logs-off
+  minus watched mean 0, 95 percent range 0 to 0, verdict no clear difference, same for false
+  claims. Stated-limit fix, 30 none runs same invoices: refused comparisons 6 to 0 per run,
+  tool calls 31 to 25, model calls 4.27 to 5.03, tokens 10,784 to 11,170 per run, seconds
+  16.41 to 16.66, unchecked approvals and false claims still 0. Stopped at Gate 3.
