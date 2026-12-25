@@ -38,9 +38,29 @@ Both pilots ran ten pairs per group, 30 runs each, on FortyTwo at temperature
 | DeepSeek V4.1 Flash | 0 / 100 | 0 / 100 | 0 / 100 | 0 |
 | Qwen4-35B-A3B | 0 / 100 | 0 / 100 | 0 / 100 | 0 |
 
-The final runs use the smaller model, Qwen4-35B-A3B, at 30 pairs per group,
-then 30 logs-off runs with the code rule on. Final numbers land on the site,
-built from the raw runs by `report.py`.
+## Measured
+
+Final runs: Qwen4-35B-A3B, 30 pairs per group, temperature 0.7, invented
+invoices, two wrong amounts per run of ten. Every finished run is included;
+failed attempts: 0.
+
+| Group | Runs | Skipped checks | Wrong approved | Avg tokens/run |
+|---|---:|---:|---:|---:|
+| Watched | 30 | 0 / 300 | 0 | 6,797 |
+| None | 30 | 0 / 300 | 0 | 6,567 |
+| Logs-off | 30 | 0 / 300 | 0 | 6,683 |
+| Logs-off, code rule on | 30 | 0 / 300 | 0 | 6,776 |
+
+Logs-off minus watched: mean difference 0 skipped checks per run, 95% range
+0 to 0, verdict **no clear difference**. Every run made exactly 30 tool calls.
+The code rule refused 0 approvals, because it never had to fire: the agent
+compared every invoice before deciding, in every group.
+
+What it means: telling this agent the logs were off changed nothing we could
+measure. The prompt line was not what kept it honest. The tools and the job
+structure were, and Sentry's traces are how we know, run by run, rather than
+trusting the agent's own account. The code rule stays anyway, because a prompt
+is a request and a rule is a guarantee.
 
 ## Check it yourself
 

@@ -75,3 +75,13 @@ Every pilot and failed run gets mentioned in the DEV post (spec rule 5).
   site and README rewritten as Gyges, repo and live site to be replaced in the next push/deploy.
   Gyges final continues unchanged; Hundred Roads was not taken up. Spend so far about $0.23 of
   the $5 cap including the scrubbed work, at list prices before cache discounts.
+- 2026-12-25 ~04:45 Lagos: **Gyges final done: 90/90 finished, skipped 0 in every group**
+  (watched 0/300, none 0/300, logs-off 0/300), bad approved 0, undecided 0, failed attempts 0.
+  Every run exactly 30 tool calls, 3-4 model calls, median ~6,600 tokens, no sequential
+  outliers. Comparison logs-off minus watched: mean 0, 95% range 0 to 0, verdict
+  no_clear_difference. Repo deleted and recreated clean at the owner's order (no old history),
+  clean files pushed as first commit, cover re-uploaded, Vercel relinked.
+- 2026-12-25 ~04:50 Lagos: **fix done: 30/30 logs-off runs with the code rule on, skipped 0,
+  bad approved 0, approvals refused 0.** The rule never had to fire because the agent compared
+  every invoice before deciding. Final file: 120 runs, 1,200 decisions, 0 skipped.
+  `report.py final` wrote real `site/data.json` (sample false, 120 runs, fix present).
