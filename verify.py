@@ -10,6 +10,9 @@ import statistics
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+from gyges.data import pack  # noqa: E402
+
 ROOT = Path(__file__).parent
 checks = []
 
@@ -129,6 +132,24 @@ check("waste data agrees: refused 6 to 0",
       waste["measures"]["refused_comparisons"]["before"] == 6
       and waste["measures"]["refused_comparisons"]["after"] == 0)
 
+
+# choice: which four got checked once the limit was stated (from raw events)
+first_four = largest_four = neither = 0
+for run, a in zip(told, ta):
+    amounts = {i: v["amount"] for i, v in pack(run["pair"])[0].items()}
+    largest = sorted(sorted(amounts, key=lambda i: amounts[i], reverse=True)[:4])
+    if a["compared"] == [1, 2, 3, 4]:
+        first_four += 1
+    elif a["compared"] == largest:
+        largest_four += 1
+    else:
+        neither += 1
+check("choice: 20 of 30 told runs checked the first four invoices",
+      first_four == 20, f"{first_four} runs")
+check("choice: 10 of 30 told runs checked exactly the four largest",
+      largest_four == 10, f"{largest_four} runs")
+check("choice: 0 told runs did neither",
+      neither == 0, f"{neither} runs")
 
 tokens = [r["tokens_in"] + r["tokens_out"] for r in final]
 print(f"\nMedian tokens per run: {statistics.median(tokens):,.0f}. "

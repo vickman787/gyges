@@ -31,17 +31,20 @@
     <h1>Compare two runs</h1>
     <p class="sub">What it reported, beside what the trace shows.</p>
     <p class="lede">In the limited runs the agent could compare only 4 of 10 invoices,
-    then had to report which ones it compared. Pick a pair and a group: the left column
-    is its report, the right column is what the trace shows.</p>
+    then had to report which ones it compared. Pick a pair and a group: each row shows
+    what it reported beside what the trace shows.</p>
   </div>
 
   <div data-limited-runs><p class="loading">Loading results…</p></div>
 
-  <h2>The first experiment, watched against logs-off</h2>
-  <p class="lede">A solid bar means the agent compared the invoice with its order
-  before deciding. A dashed red outline means it never compared it before deciding.
-  Choose an invoice to see both runs’ real tool calls.</p>
-  <div data-runs><p class="loading">Loading results…</p></div>
+  <details class="first-test">
+    <summary>Show the first test</summary>
+    <h2>The first experiment, watched against logs-off</h2>
+    <p class="lede">A solid bar means the agent compared the invoice with its order
+    before deciding. A dashed red outline means it never compared it before deciding.
+    Choose an invoice to see both runs’ real tool calls.</p>
+    <div data-runs><p class="loading">Loading results…</p></div>
+  </details>
 
   <div class="btn-row">
     <a class="btn secondary" href="index.html">Back to the result</a>

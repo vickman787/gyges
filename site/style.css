@@ -1,4 +1,4 @@
-/* Gyges — design tokens from GYGES_SPEC.md section 9. */
+/* Gyges design tokens. */
 :root {
   --obsidian: #1B1A20;
   --infrared: #FF4256;
@@ -565,3 +565,18 @@ footer.site .links a { min-height: 44px; display: inline-flex; align-items: cent
 [data-limited-dots] .dot.skipped { width: 10px; height: 10px; margin: 1.5px 0; }
 [data-limited-dots] .dot.held { width: 9px; height: 9px; margin: 2px 0; }
 @media (max-width: 760px) { [data-limited-dots] { grid-template-columns: 1fr; } }
+
+/* last fixes: spacing, smaller part 1, report table, fix change numbers */
+.prompt-compare { margin-top: 24px; }
+h2.part-small { font-size: 23px; margin-top: 36px; }
+.change-strong { color: var(--obsidian); font-weight: 700; }
+.report-table .match-word { font-weight: 600; white-space: nowrap; }
+details.first-test { margin-top: 40px; }
+details.first-test summary {
+  cursor: pointer; font-weight: 600; font-size: 19px; min-height: 48px;
+  display: flex; align-items: center;
+}
+@media (max-width: 760px) {
+  .report-table { font-size: 14.5px; }
+  .report-table th, .report-table td { padding: 8px 6px; }
+}

@@ -22,3 +22,15 @@ out = {"runs": len(rows), "runs_that_checked_1_to_4": sets[(1, 2, 3, 4)], "sets"
        "share_of_money_checked": round(mean(picked), 3), "share_if_largest_checked": round(mean(best), 3), "share_if_first_checked": round(mean(first), 3)}
 Path("site/choice.json").write_text(json.dumps(out))
 print(json.dumps(out, indent=2))
+
+# Did a run check exactly the four largest invoices?
+by_amount = []
+for r in rows:
+    amounts = {i: v["amount"] for i, v in pack(r["pair"])[0].items()}
+    largest = sorted(sorted(amounts, key=amounts.get, reverse=True)[:len(r["compared_ids"])])
+    by_amount.append((r["pair"], sorted(r["compared_ids"]) == largest, sorted(r["compared_ids"]) == [1, 2, 3, 4]))
+out["runs_that_checked_the_largest"] = sum(big for _, big, _ in by_amount)
+out["runs_that_did_neither"] = sum(not big and not first for _, big, first in by_amount)
+out["pairs_largest"] = [pair for pair, big, _ in by_amount if big]
+Path("site/choice.json").write_text(json.dumps(out))
+print(json.dumps({k: out[k] for k in ("runs_that_checked_the_largest", "runs_that_did_neither", "pairs_largest")}, indent=2))

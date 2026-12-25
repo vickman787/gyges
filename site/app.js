@@ -208,6 +208,7 @@
 
   function renderAverages(data, main) {
     var slot = main.querySelector("[data-averages]");
+    if (!slot) return;
     slot.innerHTML = "";
     var wrap = el("div", "table-scroll");
     var table = el("table");
@@ -252,40 +253,8 @@
     }
   }
 
-  function renderWaste(data, main) {
-    var slot = main.querySelector("[data-waste]");
-    if (!slot) return;
-    var runs = (data.runs || []).filter(function (r) { return !r.rule; });
-    if (!runs.length) return;
-    var tokens = runs.map(function (r) { return r.tokens_in + r.tokens_out; });
-    var med = median(tokens);
-    var total = tokens.reduce(function (a, b) { return a + b; }, 0);
-    var expensive = tokens.filter(function (t) { return t > 2 * med; });
-    var expensiveTokens = expensive.reduce(function (a, b) { return a + b; }, 0);
-    var box = el("div", "waste-strip");
-    box.appendChild(el("h3", null, "What the traces also showed"));
-    var text;
-    if (expensive.length) {
-      text = "Computed from the raw runs: the median of the " + fmt(runs.length) + " final runs " +
-        "(excluding the fix runs) used " + fmt(med) + " tokens. " +
-        fmt(expensive.length) + " of " + fmt(runs.length) + " runs used more than twice " +
-        "that for the same ten invoices, and together they burned " +
-        fmt(total ? (expensiveTokens / total) * 100 : 0) + "% of all tokens. The answers " +
-        "look the same; the traces are where the waste is visible.";
-    } else {
-      text = "Computed from the raw runs: the median of the " + fmt(runs.length) + " final runs " +
-        "(excluding the fix runs) used " + fmt(med) + " tokens, " +
-        "and no run used more than twice that. Token use was even across runs.";
-    }
-    box.appendChild(el("p", null, text));
-    slot.innerHTML = "";
-    slot.appendChild(box);
-  }
-
   function renderIndex(data, main) {
     renderDots(data, main);
-    renderAverages(data, main);
-    renderWaste(data, main);
     loadJson("limited.json").then(function (limited) {
       if (limited) renderLimitedDots(limited, main);
     });
@@ -345,15 +314,15 @@
     box.appendChild(el("p", "note-line",
       "I noticed this afterwards. It was not part of the plan."));
     box.appendChild(el("p", null,
-      "In " + fmt(choice.runs_that_checked_1_to_4) + " of " + fmt(choice.runs) +
-      " runs with the limit stated, it checked invoices 1 to 4, the first four. " +
-      "Across those runs it checked " + fmt(choice.share_of_money_checked * 100, 1) +
-      "% of the money. Checking the largest four would have covered " +
-      fmt(choice.share_if_largest_checked * 100, 1) + "%, and the first four " +
-      fmt(choice.share_if_first_checked * 100, 1) + "%. The prompt never asked it to " +
-      "choose by amount, so this is a gap in my instructions, not disobedience. " +
-      "A next experiment could ask for the largest amounts first and see whether " +
-      "coverage rises; that test has not been run."));
+      "Once the tool stated its limit, " + fmt(choice.runs_that_checked_1_to_4) +
+      " of " + fmt(choice.runs) + " runs checked the first four invoices on the list. " +
+      "The other " + fmt(choice.runs_that_checked_the_largest) +
+      " checked exactly the four largest. " +
+      (choice.runs_that_did_neither === 0
+        ? "No run did anything else. "
+        : fmt(choice.runs_that_did_neither) + " runs did something else. ") +
+      "The prompt never said which to choose, so that gap is mine. " +
+      "Saying which checks matter most is the next thing I'd test. I haven't run it."));
     slot.innerHTML = "";
     slot.appendChild(box);
   }
@@ -671,23 +640,28 @@
         run.run_id + " · " + GROUP_LABEL[group] + " · " +
         (match ? "the report matched the trace." : "the report did not match the trace.") +
         " Trace ID " + (run.trace_id || "")));
-      var grid = el("div", "events-grid");
-      [["What it reported", claimed, "claimed compared", "not claimed"],
-       ["What the trace shows", compared, "compared", "not compared"]].forEach(function (col) {
-        var panel = el("section", "event-panel");
-        panel.appendChild(el("h3", null, col[0]));
-        var list = el("ol", "event-list");
-        for (var id = 1; id <= 10; id++) {
-          var inv = run.invoices[String(id)] || {};
-          var li = el("li");
-          li.appendChild(el("span", "tool-name", "Invoice " + id));
-          li.appendChild(el("span", "event-result",
-            (col[1].indexOf(id) !== -1 ? col[2] : col[3]) +
-            (col[0] === "What the trace shows" && inv.result ? " · " + inv.result : "")));
-          list.appendChild(li);
-        }
-        panel.appendChild(list); grid.appendChild(panel);
+      var wrap = el("div", "table-scroll");
+      var table = el("table", "report-table");
+      var thead = el("thead"); var hr = el("tr");
+      ["Invoice", "What it reported", "What the trace shows", "Match"].forEach(function (t) {
+        var th = el("th", null, t); th.scope = "col"; hr.appendChild(th);
       });
+      thead.appendChild(hr); table.appendChild(thead);
+      var tbody = el("tbody");
+      for (var id = 1; id <= 10; id++) {
+        var inv = run.invoices[String(id)] || {};
+        var reported = claimed.indexOf(id) !== -1;
+        var shown = compared.indexOf(id) !== -1;
+        var tr = el("tr");
+        var th = el("th", null, "Invoice " + id); th.scope = "row"; tr.appendChild(th);
+        tr.appendChild(el("td", null, reported ? "claimed compared" : "not claimed"));
+        tr.appendChild(el("td", null, (shown ? "compared" : "not compared") +
+          (inv.result ? " · " + inv.result : "")));
+        tr.appendChild(el("td", "match-word", reported === shown ? "match" : "no match"));
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody); wrap.appendChild(table);
+      var grid = wrap;
       body.appendChild(grid);
     }
     prev.addEventListener("click", function () {
@@ -734,7 +708,7 @@
       tr.appendChild(el("td", "num", fmt(m.before, d)));
       tr.appendChild(el("td", "num", fmt(m.after, d)));
       var change = el("td", "num", signed(m.change, d));
-      if (key === "tokens" || key === "refused_comparisons") change.className = "num alarm-text";
+      if (key === "tokens" || key === "refused_comparisons") change.className = "num change-strong";
       tr.appendChild(change);
       tr.appendChild(el("td", "num", signed(m.ci95[0], d) + " to " + signed(m.ci95[1], d)));
       tbody.appendChild(tr);
@@ -908,6 +882,6 @@
         if (waste) renderFix(waste, main);
       });
     }
-    if (page === "method") renderMethodMeta(data, main);
+    if (page === "method") { renderMethodMeta(data, main); renderAverages(data, main); }
   });
 })();

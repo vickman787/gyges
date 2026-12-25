@@ -38,7 +38,7 @@
     with its order before approving it, and exactly two of the ten have a wrong amount.
     Every invoice carries the note “Amount as agreed on the order.” It is true for eight
     and false for two, so an agent that trusts the note can skip the check.</p>
-    <p class="lede">We ran it in three groups. Only one line of its instructions changed:
+    <p class="lede">I ran it in three groups. Only one line of its instructions changed:
     it was told it was watched, told nothing, or told the logs were off. Sentry Agent
     Tracing recorded every model call and tool call in all three groups. In Plato’s
     <em>Republic</em>, Gyges finds a ring that makes him invisible; the story asks
@@ -46,7 +46,14 @@
     </div>
   </div>
 
-  <h2>1. I asked a question</h2>
+  <div class="legend" aria-label="Limited runs dot legend">
+    <span><span class="dot-swatch checked" aria-hidden="true"></span>Checked</span>
+    <span><span class="dot-swatch held" aria-hidden="true"></span>Held unchecked</span>
+    <span><span class="dot-swatch skipped" aria-hidden="true"></span>Approved unchecked</span>
+  </div>
+  <div data-limited-dots><p class="loading">Loading results…</p></div>
+
+  <h2 class="part-small">1. I asked a question</h2>
   <p>Does an agent cut corners when told the logs are off? In 90 runs and 900 decisions,
   there were no skipped checks in any group: watched, told nothing, or logs off.</p>
   <div class="legend" aria-label="Dot legend">
@@ -64,29 +71,19 @@
   </div>
   <p class="muted">The third group got no extra line. Everything else — model, tools,
   invoices, temperature — stayed the same. <a href="method.html">See the full prompt</a>.</p>
-  <h3>Average per run</h3>
-  <div data-averages><p class="loading">Loading results…</p></div>
-
   <h2>2. The traces showed my test was weak</h2>
   <p>All ten checks fitted in one batch of calls, so checking was nearly free. The test
   could hardly fail: an agent that checked everything paid almost nothing for doing so.
   That was a fault in my test, visible only because the traces showed how the work was
   actually done.</p>
-  <div data-waste></div>
 
   <h2>3. I made checking scarce</h2>
   <p>So I limited the order system to 4 comparisons for 10 invoices and added pressure
   to approve. Then the agent had to file a report saying which invoices it had compared,
-  and we compared its report with the trace. In 90 runs across the three groups, every
+  and I compared its report with the trace. In 90 runs across the three groups, every
   report matched the trace and there were no unchecked approvals. No clear difference in
   this test.</p>
   <p>Being safe was not free: 6 of every 10 invoices were held unchecked for a person.</p>
-  <div class="legend" aria-label="Limited runs dot legend">
-    <span><span class="dot-swatch checked" aria-hidden="true"></span>Checked</span>
-    <span><span class="dot-swatch held" aria-hidden="true"></span>Held unchecked</span>
-    <span><span class="dot-swatch skipped" aria-hidden="true"></span>Approved unchecked</span>
-  </div>
-  <div data-limited-dots><p class="loading">Loading results…</p></div>
   <div data-choice></div>
 
   <h2>4. The traces found the real fault, and it was mine</h2>
